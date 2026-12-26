@@ -35,13 +35,49 @@
     }
     setCorpus(all, 'en_ewt (UD 2.18)');
   }
+  function sentKey(sent, i) { return sent.id || String(i); }
+  function findSent(key) {
+    if (key == null || key === '') return -1;
+    const byId = state.sents.findIndex((s) => s.id === key);
+    if (byId >= 0) return byId;
+    if (/^\d+$/.test(key)) {
+      const i = +key;
+      if (i >= 0 && i < state.sents.length) return i;
+    }
+    return -1;
+  }
+  function hashSentKey() {
+    const m = /^#sent=(.*)$/.exec(location.hash);
+    if (!m) return '';
+    try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
+  }
+  function sentenceUrl(i) {
+    const sent = state.sents[i];
+    return location.pathname + location.search + '#sent=' + encodeURIComponent(sentKey(sent, i));
+  }
+  function writeSentHash(i) {
+    const next = '#sent=' + encodeURIComponent(sentKey(state.sents[i], i));
+    if (location.hash !== next) history.replaceState(null, '', sentenceUrl(i));
+  }
+  function newTabClick(ev) {
+    return ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey;
+  }
+
   function setCorpus(all, name) {
     state.sents = all;
     const nt = all.reduce((a, x) => a + x.toks.length, 0);
-    $('#status').textContent = name + ': ' + all.length + ' предложений, ' + nt + ' токенов';
+    const base = name + ': ' + all.length + ' предложений, ' + nt + ' токенов';
+    $('#status').textContent = base;
     state.stats = { sents: all.length, toks: nt };
     refreshList();
-    if (all.length) openSentence(0);
+    if (all.length) {
+      const key = hashSentKey();
+      const i = key ? findSent(key) : -1;
+      if (key && i < 0) {
+        openSentence(0);
+        $('#status').textContent = base + ' · предложение из адреса не найдено';
+      } else openSentence(i >= 0 ? i : 0);
+    }
     document.body.dataset.ready = '1';
   }
   $('#fileIn').addEventListener('change', async (ev) => {
@@ -95,7 +131,7 @@
     $('#cnt').textContent = 'найдено ' + state.shown.length + ' из ' + state.sents.length;
     for (let k = 0; k < lim; k++) {
       const i = state.shown[k], x = state.sents[i];
-      const d = h('div', { class: 'it' + (i === state.cur ? ' sel' : ''), 'data-i': i, on: { click: () => openSentence(i) } }, x.text.length > 110 ? x.text.slice(0, 110) + '…' : x.text, h('small', null, x.split + ' · ' + x.id.replace(/^.*_ENG_/, '')));
+      const d = h('a', { class: 'it' + (i === state.cur ? ' sel' : ''), href: sentenceUrl(i), 'data-i': i, on: { click: (ev) => { if (newTabClick(ev)) return; ev.preventDefault(); openSentence(i); } } }, x.text.length > 110 ? x.text.slice(0, 110) + '…' : x.text, h('small', null, x.split + ' · ' + x.id.replace(/^.*_ENG_/, '')));
       L.append(d);
     }
     if (lim < state.shown.length) L.append(h('div', { class: 'it', on: { click: () => { state.listLimit += 500; drawList(); } } }, '… показать ещё (' + (state.shown.length - lim) + ')'));
@@ -118,7 +154,17 @@
     document.querySelectorAll('#list .it').forEach((d) => d.classList.toggle('sel', +d.dataset.i === i));
     drawSentence();
     tab('sent');
+    writeSentHash(i);
   }
+  window.addEventListener('hashchange', () => {
+    if (!state.sents.length) return;
+    const key = hashSentKey();
+    if (!key) return;
+    const i = findSent(key);
+    if (i >= 0) { if (i !== state.cur) openSentence(i); return; }
+    const base = ($('#status').textContent || '').replace(/ · предложение из адреса не найдено$/, '');
+    $('#status').textContent = base + ' · предложение из адреса не найдено';
+  });
   function textHL(sent, hl) { // предложение с подсветкой токенов
     const wrap = document.createElement('span');
     const col = {};
@@ -305,7 +351,7 @@
   function exLine(res, mi, extra) {
     const m = res.matches[mi], sent = state.sents[m.s];
     const hl = res.names.map((nm, k) => ({ idx: m.b[k], name: nm, k }));
-    const d = h('div', { class: 'ex', on: { click: () => openSentence(m.s, hl) }, title: sent.id }, textHL(sent, hl));
+    const d = h('a', { class: 'ex', href: sentenceUrl(m.s), title: sent.id, on: { click: (ev) => { if (newTabClick(ev)) return; ev.preventDefault(); openSentence(m.s, hl); } } }, textHL(sent, hl));
     if (extra) d.append(h('span', { class: 'meta' }, ' ' + extra));
     return d;
   }
@@ -447,7 +493,7 @@ with    { V -[nsubj]-> S }             % позитивный фильтр
 hypothesis { A << V }                  % гипотеза: считаем, сколько вхождений pattern её выполняют/нарушают
 hypothesis { A < V; without { X -[advmod]-> Z } }   % внутри hypothesis можно with/without`) + '</pre>' +
       '<p>Несколько <code>pattern</code> объединяются. Узлы различны (инъективность, как в Grew). Вхождение = присвоение узлов токенам; если шаблон симметричен, одно и то же место выдаётся несколько раз (как в Grew) — добавьте X &lt;&lt; Y.</p>' +
-      '<h3>Результаты</h3><ul><li><b>Вхождения и примеры</b> — клик по примеру открывает дерево с подсветкой узлов шаблона.</li><li><b>Порядок вдоль рёбер</b> — зависимое слева/справа от головы, вплотную, гистограмма расстояний.</li><li><b>Достраивание</b> — для каждого узла: какие ещё дети бывают (слева/справа) и доля «больше детей нет».</li><li><b>Линейные рамки</b> — как расположены все дети узла и он сам (◆) — главное для тренажёра порядка слов.</li><li><b>Гипотеза</b> — соответствуют / противоречат (среди вхождений pattern).</li></ul>' +
+      '<h3>Результаты</h3><ul><li><b>Вхождения и примеры</b> — клик по примеру открывает дерево с подсветкой узлов шаблона. Ctrl+клик или средняя кнопка по примеру или по строке списка слева открывает это предложение в новой вкладке браузера (<code>#sent=</code> в адресе).</li><li><b>Порядок вдоль рёбер</b> — зависимое слева/справа от головы, вплотную, гистограмма расстояний.</li><li><b>Достраивание</b> — для каждого узла: какие ещё дети бывают (слева/справа) и доля «больше детей нет».</li><li><b>Линейные рамки</b> — как расположены все дети узла и он сам (◆) — главное для тренажёра порядка слов.</li><li><b>Гипотеза</b> — соответствуют / противоречат (среди вхождений pattern).</li></ul>' +
       '<h3>Фильтр «этап 1»</h3><p>Простое утвердительное предложение: 3–14 токенов, один корень, у корня есть nsubj, предложение заканчивается точкой, это единственный знак препинания, нет зависимостей cc, mark, conj, ccomp, xcomp, advcl, acl, parataxis, list, vocative, discourse, dislocated, reparandum, orphan, goeswith, dep, нет отрицания, цифр, X/SYM/INTJ, дерево проективно, корень — глагол или со связкой cop. Подробности — docs/research_ru.md в корне репозитория.</p>';
   }
 

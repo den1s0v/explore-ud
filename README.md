@@ -14,8 +14,7 @@ Live demo: after you publish the repo, enable GitHub Pages with **GitHub Actions
 - Run Grew-like patterns (`pattern` / `without` / `hypothesis`) and inspect match counts, word order, node completions, linear frames, and hypothesis hits vs. counterexamples.
 - Tabulate dependent position relative to the head for each deprel.
 - Open your own `.conllu` file from the header (for example CoreNLP output).
-
-Known limitation: clicking an example in query results opens the sentence tab and leaves the query view.
+- Open a sentence in a new browser tab with Ctrl+click or middle-click on a list row or a query example. The address uses `#sent=<sent_id>`. Duplicating the current tab keeps that sentence.
 
 ## Screenshots
 
