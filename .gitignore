@@ -1,0 +1,9 @@
+# Treebank files are downloaded with ud-explorer/get_data.sh (not stored in git)
+ud-explorer/data/*.conllu
+
+# Local archive includes the treebank
+ud-explorer.zip
+
+# Test / UI artifacts
+ud-explorer/test/node_modules/
+ud-explorer/test/shot*.png

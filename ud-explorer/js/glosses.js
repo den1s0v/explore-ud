@@ -1,0 +1,90 @@
+// Краткие подсказки: UPOS и отношения UD в терминах школьно-вузовской грамматики английского.
+// ЧЕРНОВИК для обсуждения с научруком: соответствия UD → учебник приблизительные, там, где
+// сопоставление теряет смысл, это сказано в поле note.
+(function () {
+  const UDX = (globalThis.UDX = globalThis.UDX || {});
+  UDX.UPOS = {
+    ADJ: { ru: 'прилагательное', en: 'adjective', ex: 'big, red' },
+    ADP: { ru: 'предлог (послелог)', en: 'preposition', ex: 'in, of, to' },
+    ADV: { ru: 'наречие', en: 'adverb', ex: 'very, quickly, often' },
+    AUX: { ru: 'вспомогательный / модальный глагол, связка be', en: 'auxiliary / modal / copula', ex: 'is, have, will, can' },
+    CCONJ: { ru: 'сочинительный союз', en: 'coordinating conjunction', ex: 'and, or, but' },
+    DET: { ru: 'артикль / определитель', en: 'determiner', ex: 'the, a, this, some, my(*)' },
+    INTJ: { ru: 'междометие', en: 'interjection', ex: 'oh, yes' },
+    NOUN: { ru: 'существительное', en: 'noun', ex: 'dog, idea' },
+    NUM: { ru: 'числительное', en: 'numeral', ex: 'two, 1999' },
+    PART: { ru: 'частица (not, to перед инфинитивом, \'s)', en: 'particle', ex: "not, to, 's" },
+    PRON: { ru: 'местоимение', en: 'pronoun', ex: 'he, who, it, my' },
+    PROPN: { ru: 'имя собственное', en: 'proper noun', ex: 'London, Bush' },
+    PUNCT: { ru: 'знак препинания', en: 'punctuation', ex: '. , "' },
+    SCONJ: { ru: 'подчинительный союз', en: 'subordinating conjunction', ex: 'that, if, because' },
+    SYM: { ru: 'символ', en: 'symbol', ex: '$, %' },
+    VERB: { ru: 'смысловой глагол', en: 'verb', ex: 'run, give' },
+    X: { ru: 'другое / не определено', en: 'other', ex: '' },
+  };
+  // ru — как это назвали бы в учебнике; en — расшифровка UD; note — оговорка о потере смысла
+  UDX.DEPREL = {
+    root: { ru: 'сказуемое / вершина предложения', en: 'root', note: 'Корень — не всегда глагол: в «She is happy» корнем будет happy, а is — связка (cop).' },
+    nsubj: { ru: 'подлежащее', en: 'nominal subject' },
+    'nsubj:pass': { ru: 'подлежащее при страдательном залоге', en: 'passive nominal subject' },
+    'nsubj:outer': { ru: 'подлежащее внешнего предиката (редко)', en: 'outer subject' },
+    csubj: { ru: 'подлежащее — целое придаточное/герундий', en: 'clausal subject' },
+    obj: { ru: 'прямое дополнение', en: 'direct object' },
+    iobj: { ru: 'косвенное дополнение (без предлога)', en: 'indirect object' },
+    obl: { ru: 'обстоятельство или предложное дополнение (имя с предлогом)', en: 'oblique nominal', note: 'Объединяет то, что в учебниках разведено: обстоятельство места/времени/образа действия и предложное дополнение. Различить можно только по глаголу.' },
+    'obl:tmod': { ru: 'обстоятельство времени без предлога (yesterday, Monday)', en: 'temporal modifier' },
+    'obl:npmod': { ru: 'обстоятельство-именная группа без предлога', en: 'bare noun-phrase adverbial' },
+    'obl:unmarked': { ru: 'обстоятельство без предлога (this week)', en: 'unmarked oblique' },
+    'obl:agent': { ru: 'дополнение-деятель в страдательном залоге (by …)', en: 'agent in passive' },
+    advmod: { ru: 'обстоятельство, выраженное наречием', en: 'adverbial modifier', note: 'Также наречие-определитель прилагательного/наречия (very good) — в учебнике это «наречие степени».' },
+    'advmod:emph': { ru: 'усилительное наречие', en: 'emphasizing adverb' },
+    'advmod:lmod': { ru: 'наречие места (here/there) как зависимое', en: 'locative adverb modifier' },
+    amod: { ru: 'определение-прилагательное (атрибут)', en: 'adjectival modifier' },
+    det: { ru: 'артикль / определитель при существительном', en: 'determiner' },
+    'det:predet': { ru: 'предопределитель (all the, both the)', en: 'predeterminer' },
+    'nmod:poss': { ru: 'притяжательное определение (my, John’s)', en: 'possessive modifier' },
+    nmod: { ru: 'определение-существительное с предлогом (of-phrase и т. п.)', en: 'nominal modifier' },
+    'nmod:unmarked': { ru: 'определение-именная группа без предлога', en: 'unmarked nominal modifier' },
+    'nmod:desc': { ru: 'описательное имя (President Bush)', en: 'descriptive nominal modifier' },
+    'nmod:npmod': { ru: 'именная группа как определитель', en: 'noun-phrase adverbial modifier' },
+    'nmod:tmod': { ru: 'время как определение (yesterday’s news)', en: 'temporal nominal modifier' },
+    compound: { ru: 'существительное в роли определения (noun + noun)', en: 'compound' },
+    'compound:prt': { ru: 'частица фразового глагола (give UP)', en: 'phrasal-verb particle' },
+    nummod: { ru: 'числительное при существительном', en: 'numeric modifier' },
+    case: { ru: 'предлог (или показатель падежа ’s)', en: 'case marking / preposition' },
+    mark: { ru: 'подчинительный союз / частица to перед инфинитивом', en: 'marker' },
+    cc: { ru: 'сочинительный союз', en: 'coordinating conjunction' },
+    'cc:preconj': { ru: 'парный союз, первая часть (both … and, either … or)', en: 'preconjunct' },
+    conj: { ru: 'однородный член / вторая часть сложносочинённого', en: 'conjunct', note: 'В UD все члены цепочки сочинения висят на первом — «линейный» порядок, не как в учебнике.' },
+    aux: { ru: 'вспомогательный/модальный глагол', en: 'auxiliary' },
+    'aux:pass': { ru: 'вспомогательный глагол страдательного залога (be + V3)', en: 'passive auxiliary' },
+    cop: { ru: 'глагол-связка (be) в составном именном сказуемом', en: 'copula' },
+    xcomp: { ru: 'дополнение/предикатив с общим подлежащим (want to go, seem happy)', en: 'open clausal complement' },
+    ccomp: { ru: 'придаточное дополнительное (say that …)', en: 'clausal complement' },
+    advcl: { ru: 'придаточное обстоятельственное', en: 'adverbial clause' },
+    'advcl:relcl': { ru: 'обстоятельственное придаточное со словом-соотносителем', en: 'adverbial relative clause' },
+    acl: { ru: 'причастный/инфинитивный оборот-определение', en: 'clausal modifier of noun' },
+    'acl:relcl': { ru: 'придаточное определительное (who/which/that …)', en: 'relative clause' },
+    appos: { ru: 'приложение', en: 'appositional modifier' },
+    expl: { ru: 'формальное подлежащее (there is, it is …)', en: 'expletive' },
+    discourse: { ru: 'вводное слово / междометие / смайл', en: 'discourse element' },
+    vocative: { ru: 'обращение', en: 'vocative' },
+    parataxis: { ru: 'бессоюзная связь предложений / вставка', en: 'parataxis' },
+    punct: { ru: 'знак препинания', en: 'punctuation' },
+    flat: { ru: 'имя/название из нескольких слов', en: 'flat multiword expression' },
+    'flat:foreign': { ru: 'иноязычная фраза', en: 'foreign flat' },
+    fixed: { ru: 'устойчивое сочетание (because of, in order to)', en: 'fixed multiword expression' },
+    list: { ru: 'элемент списка', en: 'list' },
+    orphan: { ru: 'остаток при эллипсисе', en: 'orphan' },
+    reparandum: { ru: 'оговорка / самоисправление', en: 'overridden disfluency' },
+    dislocated: { ru: 'вынесенный элемент', en: 'dislocated' },
+    goeswith: { ru: 'часть слова, разорванного опечаткой', en: 'goes with' },
+    dep: { ru: 'неопределённая связь', en: 'unspecified dependency' },
+  };
+  UDX.glossDeprel = function (d) {
+    if (UDX.DEPREL[d]) return UDX.DEPREL[d];
+    const b = d.split(':')[0];
+    const g = UDX.DEPREL[b];
+    return g ? { ru: g.ru + ' (подтип «' + d.slice(b.length + 1) + '»)', en: g.en + ' / ' + d, note: g.note } : { ru: '—', en: d };
+  };
+})();

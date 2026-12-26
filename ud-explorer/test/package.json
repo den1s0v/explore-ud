@@ -1,0 +1,2 @@
+{ "name": "ud-explorer-tests", "private": true, "dependencies": { "puppeteer-core": "*" },
+  "scripts": { "test": "node run_tests.js", "examples": "node examples.js", "ui": "node ui.js" } }

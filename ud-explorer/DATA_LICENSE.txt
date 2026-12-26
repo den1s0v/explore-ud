@@ -1,0 +1,4 @@
+data/*.conllu — Universal Dependencies English Web Treebank (UD_English-EWT), v2.18 (README датирован 2026-05-15),
+https://github.com/UniversalDependencies/UD_English-EWT , лицензия CC BY-SA 4.0 (аннотации) + оговорки об исходных текстах
+(LDC2012T13) см. README и LICENSE в репозитории treebank.
+Код прототипа (index.html, js/*) — свободно использовать.
