@@ -5,7 +5,7 @@ The bundled corpus is UD English-EWT. The UI is in Russian; i18n is not in this 
 
 [Русская инструкция](README_ru.md) · [Design notes and measured counts (Russian)](docs/research_ru.md)
 
-Live demo: after you publish the repo, enable GitHub Pages with **GitHub Actions** as the source (see below).
+**LIVE:** [https://den1s0v.github.io/explore-ud/](https://den1s0v.github.io/explore-ud/)
 
 ## What it does
 
@@ -80,11 +80,13 @@ node examples.js
 
 ## GitHub Pages
 
-The workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) downloads UD English-EWT at deploy time and publishes the `ud-explorer/` directory.
+The live app is [https://den1s0v.github.io/explore-ud/](https://den1s0v.github.io/explore-ud/).
+
+The workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) downloads UD English-EWT at deploy time and publishes `ud-explorer/` as the site root. Treebank files are not in git, so a branch deploy of the repository cannot serve `data/*.conllu`.
 
 1. Push this repository to GitHub.
-2. **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. After the workflow succeeds, open the Pages URL.
+2. **Settings → Pages → Build and deployment → Source: GitHub Actions**. Do not use “Deploy from a branch”.
+3. After **Deploy GitHub Pages** succeeds, open [https://den1s0v.github.io/explore-ud/](https://den1s0v.github.io/explore-ud/).
 
 The published site redistributes the treebank under its original license. Keep the attribution below.
 

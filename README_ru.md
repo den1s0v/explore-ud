@@ -5,7 +5,7 @@
 
 [English README](README.md) · [Разбор, язык шаблонов и числа по корпусу](docs/research_ru.md)
 
-Демо на GitHub Pages: после публикации репозитория включите Pages с источником **GitHub Actions** (ниже).
+**LIVE:** [https://den1s0v.github.io/explore-ud/](https://den1s0v.github.io/explore-ud/)
 
 ## Что умеет
 
@@ -80,11 +80,13 @@ node examples.js
 
 ## GitHub Pages
 
-Workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) при деплое скачивает UD English-EWT и публикует каталог `ud-explorer/`.
+Живое приложение: [https://den1s0v.github.io/explore-ud/](https://den1s0v.github.io/explore-ud/).
+
+Workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) при деплое скачивает UD English-EWT и публикует `ud-explorer/` как корень сайта. Файлов корпуса нет в git, поэтому публикация из ветки не отдаёт `data/*.conllu`.
 
 1. Отправьте репозиторий на GitHub.
-2. **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. После успешного workflow откройте URL Pages.
+2. **Settings → Pages → Build and deployment → Source: GitHub Actions**. Не выбирайте публикацию из ветки.
+3. После успешного **Deploy GitHub Pages** откройте [https://den1s0v.github.io/explore-ud/](https://den1s0v.github.io/explore-ud/).
 
 На сайте корпус распространяется на условиях исходной лицензии. Атрибуция — ниже.
 
