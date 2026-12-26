@@ -29,7 +29,11 @@ cd ud-explorer
   `test/py_check.py`), `node examples.js` (воспроизводит числа из раздела 7),
   `node ui.js` (прогон интерфейса в настоящем Chrome через puppeteer-core; нужен `/usr/bin/google-chrome`).
 
-Снимки экрана (headless Chrome): `ud-explorer/docs/screenshot_tree.png` (дерево с дугами), `ud-explorer/docs/screenshot_query.png` (запрос).
+Снимки экрана (headless Chrome), файлы в репозитории: [`ud-explorer/docs/screenshot_tree.png`](../ud-explorer/docs/screenshot_tree.png) (дерево с дугами), [`ud-explorer/docs/screenshot_query.png`](../ud-explorer/docs/screenshot_query.png) (запрос).
+
+![Дерево с дугами](../ud-explorer/docs/screenshot_tree.png)
+
+![Запрос и примеры вхождений](../ud-explorer/docs/screenshot_query.png)
 
 Что есть в интерфейсе:
 

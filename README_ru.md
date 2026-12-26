@@ -17,6 +17,14 @@
 
 Известное ограничение: клик по примеру в результатах запроса открывает вкладку предложения и уходит с экрана запроса.
 
+## Снимки экрана
+
+Файлы в репозитории: [`ud-explorer/docs/screenshot_tree.png`](ud-explorer/docs/screenshot_tree.png), [`ud-explorer/docs/screenshot_query.png`](ud-explorer/docs/screenshot_query.png).
+
+![Вкладка «Предложение»: дерево и таблица CoNLL-U](ud-explorer/docs/screenshot_tree.png)
+
+![Вкладка «Запрос / гипотеза»: шаблон и примеры вхождений](ud-explorer/docs/screenshot_query.png)
+
 ## Быстрый старт
 
 Страница читает `data/en_ewt-ud-{train,dev,test}.conllu` через `fetch`, поэтому нужен статический HTTP-сервер. С `file://` не заработает. Файлы корпуса **не входят** в этот репозиторий.

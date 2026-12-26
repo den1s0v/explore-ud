@@ -17,6 +17,14 @@ Live demo: after you publish the repo, enable GitHub Pages with **GitHub Actions
 
 Known limitation: clicking an example in query results opens the sentence tab and leaves the query view.
 
+## Screenshots
+
+Files in the repository: [`ud-explorer/docs/screenshot_tree.png`](ud-explorer/docs/screenshot_tree.png), [`ud-explorer/docs/screenshot_query.png`](ud-explorer/docs/screenshot_query.png).
+
+![Sentence tab with a dependency tree and the CoNLL-U table](ud-explorer/docs/screenshot_tree.png)
+
+![Query tab with a pattern and highlighted matches](ud-explorer/docs/screenshot_query.png)
+
 ## Quick start
 
 The app loads `data/en_ewt-ud-{train,dev,test}.conllu` with `fetch`, so it needs a static HTTP server. Opening `index.html` via `file://` will not work. Treebank files are **not** stored in this repository.
